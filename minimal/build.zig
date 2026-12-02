@@ -15,7 +15,10 @@ pub fn build(b: *std.Build) !void {
         }),
     });
 
-    exe.root_module.addImport("ff", b.dependency("ff", .{}).module("ff"));
+    exe.root_module.addImport(
+        "ff",
+        b.dependency("ff", .{}).module("ff"),
+    );
 
     exe.entry = .disabled;
     exe.rdynamic = true;
@@ -34,14 +37,19 @@ pub fn build(b: *std.Build) !void {
         "sh",
         "-c",
         b.fmt(
-            "firefly_cli runtime launch {s} >/dev/null 2>&1 || (firefly_cli emulator --id {s} &)",
+            "firefly_cli runtime launch {s} >/dev/null 2>&1 || " ++
+                "(firefly_cli emulator --id {s} &)",
             .{ id, id },
         ),
     });
 
     reload_cmd.step.dependOn(&build_cmd.step);
 
-    const run_step = b.step("run", "Build, install, and reload app in the Firefly Zero emulator");
+    const run_step = b.step(
+        "run",
+        "Build, install, and reload app " ++
+            "in the Firefly Zero emulator",
+    );
 
     run_step.dependOn(&reload_cmd.step);
 }
