@@ -30,6 +30,7 @@ pub export fn render() void {
     ff.clearScreen(.black);
 
     renderPad();
+
     renderButtons(.{ .x = 155, .y = 100 });
     renderZigLogo(.{ .x = 3 + @divExact(pad.x, 500), .y = 6 + -@divExact(pad.y, 500) });
 }
@@ -91,5 +92,6 @@ fn renderPad() void {
     draw.line(240, 0, px + 8, py + 8, .{ .color = .gray, .width = 2 });
     draw.line(0, 160, px + 8, py + 8, .{ .color = .gray, .width = 2 });
     draw.line(240, 160, px + 8, py + 8, .{ .color = .gray, .width = 2 });
+
     draw.circ(px, py, 16, if (pad.x + pad.y == 0) g else o);
 }
