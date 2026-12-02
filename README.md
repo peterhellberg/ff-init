@@ -34,7 +34,7 @@ zig build run
 ```
 
 > [!Note]
-> There is also a `zig build spy` command.
+> There is also a `zig build --watch run` command.
 
 > [!Tip]
 > If you want minimal output then you can use the `-minimal` flag.

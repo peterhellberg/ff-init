@@ -9,11 +9,11 @@ SERVER_PATH=${SERVER_ROOT}/${APP_PATH}
 SHOTS_DIR=~/.local/share/firefly/data/${AUTHOR_ID}/${APP_ID}/shots
 
 .PHONY: all
-all: spy
+all: watch
 
 .PHONY:
-spy:
-	@zig build spy
+watch:
+	@zig build --watch run
 
 .PHONY:
 run:

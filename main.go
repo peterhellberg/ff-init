@@ -14,10 +14,10 @@ import (
 	"strings"
 )
 
-//go:embed content/.gitignore content/Makefile content/*.md content/*.sh content/*.toml content/*.zig content/*.zon content/*.fff content/src
+//go:embed content/.gitignore content/Makefile content/*.md content/*.toml content/*.zig content/*.zon content/*.fff content/src
 var content embed.FS
 
-//go:embed minimal/.gitignore minimal/Makefile minimal/*.md minimal/*.sh minimal/*.toml minimal/*.zig minimal/*.zon minimal/src
+//go:embed minimal/.gitignore minimal/Makefile minimal/*.md minimal/*.toml minimal/*.zig minimal/*.zon minimal/src
 var minimal embed.FS
 
 const (
@@ -186,7 +186,7 @@ func run(args []string, stderr io.Writer) error {
 		}
 	}
 
-	return os.Chmod("spy.sh", 0o755)
+	return nil
 }
 
 func validateID(typ, id string) error {

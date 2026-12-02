@@ -22,26 +22,24 @@ pub fn build(b: *std.Build) !void {
 
     b.installArtifact(exe);
 
-    const run_cmd = b.addSystemCommand(&[_][]const u8{
+    // firefly_cli build installs the ROM into the VFS; the outer install step
+    // is what lets zig build --watch track the source files for rebuilds.
+    const build_cmd = b.addSystemCommand(&[_][]const u8{
         "firefly_cli",
-        "run",
+        "build",
         "--no-tip",
     });
+    build_cmd.step.dependOn(b.getInstallStep());
 
-    const run_step = b.step("run", "Run app in the Firefly Zero emulator");
-
-    run_step.dependOn(&run_cmd.step);
-
-    const spy_cmd = b.addSystemCommand(&[_][]const u8{
-        "spy",
-        "--exc",
-        ".zig-cache",
-        "--inc",
-        "**/*.zig",
-        "-q",
-        "./spy.sh",
+    // Launch reloads the app from VFS in an already running emulator, so the
+    // emulator process itself is never blocked by --watch.
+    const reload_cmd = b.addSystemCommand(&[_][]const u8{
+        "sh",
+        "-c",
+        b.fmt("firefly_cli runtime launch {s} >/dev/null 2>&1 || (firefly_cli emulator --id {s} &)", .{ id, id }),
     });
+    reload_cmd.step.dependOn(&build_cmd.step);
 
-    const spy_step = b.step("spy", "Run spy watching for file changes");
-    spy_step.dependOn(&spy_cmd.step);
+    const run_step = b.step("run", "Build, install, and reload app in the Firefly Zero emulator");
+    run_step.dependOn(&reload_cmd.step);
 }
