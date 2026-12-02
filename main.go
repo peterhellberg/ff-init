@@ -73,7 +73,7 @@ func parse(args []string, stderr io.Writer) (config, error) {
 	flags.StringVar(&cfg.serverRoot, "server-root", defaultServerRoot, "The root path on the server the app should be uploaded to")
 	flags.BoolVar(&cfg.minimal, "minimal", defaultMinimal, "Should the minimal template be used or not")
 
-	if err := flags.Parse(args[1:]); err != nil {
+	if err = flags.Parse(args[1:]); err != nil {
 		return cfg, err
 	}
 
@@ -98,11 +98,11 @@ func parse(args []string, stderr io.Writer) (config, error) {
 		}
 	}
 
-	if err := validateID("app", cfg.appID); err != nil {
+	if err = validateID("app", cfg.appID); err != nil {
 		return cfg, err
 	}
 
-	if err := validateID("author", cfg.authorID); err != nil {
+	if err = validateID("author", cfg.authorID); err != nil {
 		return cfg, err
 	}
 
@@ -132,17 +132,17 @@ func run(args []string, stderr io.Writer) error {
 	}
 
 	// Make sure that dir does not already exist
-	if _, err := os.Stat(cfg.dir); !os.IsNotExist(err) {
+	if _, err = os.Stat(cfg.dir); !os.IsNotExist(err) {
 		return fmt.Errorf("%q already exists", cfg.dir)
 	}
 
 	// Create the dir and dir/src
-	if err := os.MkdirAll(cfg.dir+"/src", os.ModePerm); err != nil {
+	if err = os.MkdirAll(cfg.dir+"/src", os.ModePerm); err != nil {
 		return err
 	}
 
 	// Enter the new directory
-	if err := os.Chdir(cfg.dir); err != nil {
+	if err = os.Chdir(cfg.dir); err != nil {
 		return err
 	}
 
@@ -165,19 +165,19 @@ func run(args []string, stderr io.Writer) error {
 
 	for _, e := range entries {
 		if !e.IsDir() {
-			if err := writeFile(cfg, e.Name(), replacer); err != nil {
+			if err = writeFile(cfg, e.Name(), replacer); err != nil {
 				return err
 			}
 		} else {
 			if e.Name() == "src" {
-				srcEntries, err := srcFS.ReadDir(srcBase + "/src")
-				if err != nil {
-					return err
+				srcEntries, readErr := srcFS.ReadDir(srcBase + "/src")
+				if readErr != nil {
+					return readErr
 				}
 
 				for _, e := range srcEntries {
 					if !e.IsDir() {
-						if err := writeFile(cfg, "src/"+e.Name(), replacer); err != nil {
+						if err = writeFile(cfg, "src/"+e.Name(), replacer); err != nil {
 							return err
 						}
 					}
@@ -225,8 +225,6 @@ func onlyAllowedRunes(s string) bool {
 	}
 	return true
 }
-
-type writeFileFunc func(cfg config, name string, dataFuncs ...dataFunc) error
 
 func contentWriteFile(cfg config, name string, dataFuncs ...dataFunc) error {
 	data, err := content.ReadFile("content/" + name)
@@ -311,17 +309,17 @@ func initZON(dir string) (ZON, error) {
 
 	tmpDir := filepath.Join(tmp, dir)
 
-	if err := os.Mkdir(tmpDir, 0o755); err != nil {
+	if err = os.Mkdir(tmpDir, 0o755); err != nil {
 		return ZON{}, err
 	}
 
-	if err := os.Chdir(tmpDir); err != nil {
+	if err = os.Chdir(tmpDir); err != nil {
 		return ZON{}, err
 	}
 
 	cmd := exec.Command("zig", "init")
 
-	if err := cmd.Run(); err != nil {
+	if err = cmd.Run(); err != nil {
 		return ZON{}, err
 	}
 
@@ -352,6 +350,10 @@ func extractZON(zonPath string) (ZON, error) {
 			fingerprint, _, _ := strings.Cut(strings.TrimPrefix(text, prefix), ",")
 			zon.fingerprint = fingerprint
 		}
+	}
+
+	if err = scanner.Err(); err != nil {
+		return zon, err
 	}
 
 	return zon, nil
